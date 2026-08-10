@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Товары — Digital Hub{% endblock %}
+{% block content %}
+<h1>Товары</h1>
+<p><a class="btn" href="/admin/products/new">+ Новый товар</a></p>
+<table>
+  <thead>
+    <tr><th>SKU</th><th>Название</th><th>Категория</th><th>Варианты</th><th>Активен</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for p in products %}
+    <tr>
+      <td>{{ p.sku }}</td>
+      <td>{{ p.title }}</td>
+      <td>{{ p.category }}</td>
+      <td>
+        {% for v in p.variants %}
+          {{ v.name }}: {{ "%.0f"|format(v.price) }}₽ (себ. {{ "%.0f"|format(v.cost) }}₽, остаток {{ v.stock.quantity if v.stock else 0 }})<br>
+        {% endfor %}
+      </td>
+      <td>{% if p.is_active %}<span class="badge">да</span>{% else %}<span class="badge">нет</span>{% endif %}</td>
+      <td><a class="btn secondary" href="/admin/products/{{ p.id }}/edit">Редактировать</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

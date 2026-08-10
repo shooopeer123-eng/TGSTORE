@@ -1,0 +1,83 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-digitalhub}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-digitalhub}
+      POSTGRES_DB: ${POSTGRES_DB:-digitalhub}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-digitalhub}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: alembic upgrade head
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: uvicorn app.api.main:app --host 0.0.0.0 --port 8000
+    env_file: .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python -m app.bot.main
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Daily PostgreSQL dump (TZ §59-61: backups are day-one, not optional).
+  # Approximate cadence via a sleep loop rather than real cron — precise
+  # scheduling isn't worth the extra moving part on a single-operator MVP.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-digitalhub}
+      POSTGRES_USER: ${POSTGRES_USER:-digitalhub}
+      POSTGRES_DB: ${POSTGRES_DB:-digitalhub}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: >
+      sh -c '
+      while true; do
+        ts=$$(date +%Y-%m-%d_%H%M);
+        pg_dump -h db -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" --no-owner --no-privileges | gzip > "/backups/digitalhub_$$ts.sql.gz";
+        echo "[backup] wrote digitalhub_$$ts.sql.gz";
+        find /backups -name "digitalhub_*.sql.gz" -mtime "+$$BACKUP_RETENTION_DAYS" -delete;
+        sleep "$$BACKUP_INTERVAL_SECONDS";
+      done'
+
+volumes:
+  db_data:

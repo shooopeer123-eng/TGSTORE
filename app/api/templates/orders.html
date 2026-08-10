@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Заказы — Digital Hub{% endblock %}
+{% block content %}
+<h1>Заказы</h1>
+<p>
+  <a class="btn secondary" href="/admin/orders">все</a>
+  {% for s in statuses %}
+  <a class="btn secondary" href="/admin/orders?status={{ s.value }}">{{ s.value }}</a>
+  {% endfor %}
+</p>
+<table>
+  <thead><tr><th>#</th><th>Покупатель</th><th>Товары</th><th>Статус</th><th>Оборот</th><th>Прибыль</th><th>Создан</th></tr></thead>
+  <tbody>
+    {% for o in orders %}
+    <tr>
+      <td>{{ o.id }}</td>
+      <td>@{{ o.customer.username or o.customer.telegram_id }}</td>
+      <td>{% for i in o.items %}{{ i.title_snapshot }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+      <td><span class="badge">{{ o.status.value }}</span></td>
+      <td>{{ "%.0f"|format(o.revenue) }}₽</td>
+      <td>{{ "%.0f"|format(o.profit) }}₽</td>
+      <td>{{ o.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

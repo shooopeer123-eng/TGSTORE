@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Digital Hub Admin{% endblock %}</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background: #f5f6f8; color: #1a1a1a; }
+    header { background: #16181d; color: #fff; padding: 14px 24px; display: flex; gap: 20px; align-items: center; }
+    header a { color: #d8dee9; text-decoration: none; font-size: 14px; }
+    header a.brand { color: #fff; font-weight: 600; font-size: 16px; margin-right: 12px; }
+    header a:hover { color: #fff; }
+    main { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #eaeaea; text-align: left; font-size: 14px; }
+    th { background: #fafafa; font-weight: 600; }
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .stat-card { background: #fff; padding: 16px 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); min-width: 140px; }
+    .stat-card .value { font-size: 26px; font-weight: 700; }
+    .stat-card .label { font-size: 13px; color: #666; }
+    form.inline { display: inline; }
+    input, select, textarea { padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+    button, .btn { padding: 6px 12px; border: none; border-radius: 4px; background: #2563eb; color: #fff; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-block; }
+    button.danger { background: #dc2626; }
+    button.secondary { background: #64748b; }
+    .card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 20px; }
+    .field { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 13px; color: #444; }
+    .badge { padding: 2px 8px; border-radius: 12px; font-size: 12px; background: #eee; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/admin/">Digital Hub</a>
+    <a href="/admin/">Дашборд</a>
+    <a href="/admin/products">Товары</a>
+    <a href="/admin/orders">Заказы</a>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

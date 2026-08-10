@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Дашборд — Digital Hub{% endblock %}
+{% block content %}
+<h1>Сегодня</h1>
+<div class="stats">
+  <div class="stat-card"><div class="value">{{ stats.orders_total }}</div><div class="label">Заказов создано</div></div>
+  <div class="stat-card"><div class="value">{{ stats.orders_paid }}</div><div class="label">Оплачено</div></div>
+  <div class="stat-card"><div class="value">{{ "%.0f"|format(stats.revenue) }}₽</div><div class="label">Оборот</div></div>
+  <div class="stat-card"><div class="value">{{ "%.0f"|format(stats.profit) }}₽</div><div class="label">Прибыль</div></div>
+</div>
+<p style="color:#666; font-size: 13px;">
+  Полная воронка, LTV, CAC и Repeat Rate — после первых 100–200 заказов (V2).
+</p>
+{% endblock %}
